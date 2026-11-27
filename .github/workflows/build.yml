@@ -36,6 +36,25 @@ jobs:
           fetch-depth: 1
           submodules: recursive
 
+      - name: Add ratelimit include for legacy KernelSU
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          header = Path("KernelSU/kernel/kernel_includes.h")
+          content = header.read_bytes()
+          newline = b"\r\n" if b"\r\n" in content else b"\n"
+          include = b"#include <linux/ratelimit.h>"
+          if include in content.splitlines():
+              print(f"{header}: ratelimit include already present")
+          else:
+              anchor = b"#include <linux/printk.h>" + newline
+              if content.count(anchor) != 1:
+                  raise SystemExit(f"Expected exactly one printk include in {header}")
+              header.write_bytes(content.replace(anchor, anchor + include + newline, 1))
+              print(f"Added ratelimit include to {header}")
+          PY
+
       - name: Set build directories
         run: |
           echo "OUT_DIR=$RUNNER_TEMP/virgo-out" >> "$GITHUB_ENV"
