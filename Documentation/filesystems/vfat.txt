@@ -112,6 +112,11 @@ tz=UTC        -- Interpret timestamps as UTC rather than local time.
                  that are set to UTC in order to avoid the pitfalls of
                  local time.
 
+time_offset=minutes
+              -- Subtract this many minutes from FAT local timestamps to
+                 convert them to UTC. The offset is fixed for the entire
+                 mount, so it does not account for daylight saving changes.
+
 showexec      -- If set, the execute permission bits of the file will be
 		 allowed only if the extension part of the name is .EXE,
 		 .COM, or .BAT. Not set by default.
