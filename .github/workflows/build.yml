@@ -55,6 +55,23 @@ jobs:
               print(f"Added ratelimit include to {header}")
           PY
 
+      - name: Adapt KernelSU random API for Linux 3.4
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          header = Path("KernelSU/kernel/feature/selinux_hide.h")
+          content = header.read_text()
+          old = "get_random_u32()"
+          new = "({ u32 value; get_random_bytes(&value, sizeof(value)); value; })"
+          if new in content:
+              print(f"{header}: random API already adapted")
+          elif content.count(old) == 1:
+              header.write_text(content.replace(old, new, 1))
+          else:
+              raise SystemExit(f"Expected exactly one get_random_u32 call in {header}")
+          PY
+
       - name: Set build directories
         run: |
           echo "OUT_DIR=$RUNNER_TEMP/virgo-out" >> "$GITHUB_ENV"
